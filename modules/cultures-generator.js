@@ -83,8 +83,8 @@ window.Cultures = (function () {
       delete c.odd;
       delete c.sort;
       c.color = colors[i];
-      c.type = defineCultureType(center);
-      c.expansionism = defineCultureExpansionism(c.type);
+      c.type = c.type || defineCultureType(center);
+      c.expansionism = c.expansionism ?? defineCultureExpansionism(c.type);
       c.origins = [0];
       c.code = abbreviate(c.name, codes);
       codes.push(c.code);
@@ -452,6 +452,23 @@ window.Cultures = (function () {
         {name: "Drake", base: 39, odd: 0.9, sort: i => -s[i], shield: "fantasy2"}, // Draconic
         {name: "Rakhnid", base: 40, odd: 0.9, sort: i => t[i] - s[i], shield: "horsehead2"}, // Arachnid
         {name: "Aj'Snaga", base: 41, odd: 0.9, sort: i => n(i) / bd(i, [12], 10), shield: "fantasy1"} // Serpents
+      ];
+    }
+
+    if (culturesSet.value === "terun") {
+      return [
+        // Populové - adaptabilní lidé, všude, mírné klima, vysoká expanze
+        {name: "Populové", base: 32, odd: 1, type: "Generic", expansionism: 2, sort: i => n(i) / td(i, 12), shield: "oldFrench"},
+        // Skalové - drsní válečníci, vysočiny a divočina, kočovní bojovníci
+        {name: "Skalové", base: 31, odd: 1, type: "Generic", expansionism: 1.3, sort: i => (n(i) / td(i, 8)) * h[i] * t[i], shield: "round"},
+        // Kremeni - pouštní démoni, kočovníci v poušti
+        {name: "Kremeni", base: 18, odd: 1, type: "Generic", expansionism: 1.0, sort: i => (n(i) / td(i, 25) / bd(i, [1, 2, 3], 7)) * t[i], shield: "square"},
+        // Skřítci - lesní víly, lovci v lesích, menší expanze
+        {name: "Skřítci", base: 33, odd: 1, type: "Hunting", expansionism: 0.5, sort: i => (n(i) / bd(i, [6, 7, 8, 9], 10)) * t[i], shield: "oval"},
+        // Elfové - ostrovní velmoc, námořní kultura
+        {name: "Elfové", base: 33, odd: 1, type: "Naval", expansionism: 1.0, sort: i => (n(i) / td(i, 10) / sf(i)) * h[i], shield: "dovetail"},
+        // Permoníci - malí s drahokamy, horská kultura, nízká expanze
+        {name: "Permoníci", base: 35, odd: 1, type: "Highland", expansionism: 0.7, sort: i => n(i) + h[i], shield: "diamond"}
       ];
     }
 
