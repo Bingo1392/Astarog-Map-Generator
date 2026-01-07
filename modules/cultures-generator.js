@@ -82,7 +82,7 @@ window.Cultures = (function () {
       c.i = newId;
       delete c.odd;
       delete c.sort;
-      c.color = colors[i];
+      c.color = c.color || colors[i];
       c.type = c.type || defineCultureType(center);
       c.expansionism = c.expansionism ?? defineCultureExpansionism(c.type);
       c.origins = [0];
@@ -458,17 +458,17 @@ window.Cultures = (function () {
     if (culturesSet.value === "terun") {
       return [
         // Populové - adaptabilní lidé, všude, mírné klima, vysoká expanze
-        {name: "Populové", base: 32, odd: 1, type: "Generic", expansionism: 2, sort: i => n(i) / td(i, 12), shield: "oldFrench"},
+        {name: "Populové", base: 32, odd: 1, type: "Generic", expansionism: 3, sort: i => n(i) / td(i, 12), shield: "oldFrench", color: "#e8c36e"},
         // Skalové - drsní válečníci, vysočiny a divočina, kočovní bojovníci
-        {name: "Skalové", base: 31, odd: 1, type: "Generic", expansionism: 1.3, sort: i => (n(i) / td(i, 8)) * h[i] * t[i], shield: "round"},
+        {name: "Skalové", base: 31, odd: 1, type: "Generic", expansionism: 1, sort: i => (n(i) / td(i, 8)) * h[i] * t[i], shield: "round", color: "#8b4513"},
         // Kremeni - pouštní démoni, kočovníci v poušti
-        {name: "Kremeni", base: 18, odd: 1, type: "Generic", expansionism: 1.0, sort: i => (n(i) / td(i, 25) / bd(i, [1, 2, 3], 7)) * t[i], shield: "square"},
+        // {name: "Kremeni", base: 18, odd: 1, type: "Generic", expansionism: 1.0, sort: i => (n(i) / td(i, 25) / bd(i, [1, 2, 3], 7)) * t[i], shield: "square", color: "#9b2d30"},
         // Skřítci - lesní víly, lovci v lesích, menší expanze
-        {name: "Skřítci", base: 33, odd: 1, type: "Hunting", expansionism: 0.5, sort: i => (n(i) / bd(i, [6, 7, 8, 9], 10)) * t[i], shield: "oval"},
+        {name: "Skřítci", base: 33, odd: 1, type: "Hunting", expansionism: 0.2, sort: i => (n(i) / bd(i, [6, 7, 8, 9], 10)) * t[i], shield: "oval", color: "#3cb371"},
         // Elfové - ostrovní velmoc, námořní kultura
-        {name: "Elfové", base: 33, odd: 1, type: "Naval", expansionism: 1.0, sort: i => (n(i) / td(i, 10) / sf(i)) * h[i], shield: "dovetail"},
+        {name: "Elfové", base: 33, odd: 1, type: "Naval", expansionism: 1, sort: i => (n(i) / td(i, 10) / sf(i)) * h[i], shield: "dovetail", color: "#6a9bc3"},
         // Permoníci - malí s drahokamy, horská kultura, nízká expanze
-        {name: "Permoníci", base: 35, odd: 1, type: "Highland", expansionism: 0.7, sort: i => n(i) + h[i], shield: "diamond"}
+        {name: "Permoníci", base: 35, odd: 1, type: "Highland", expansionism: 0.5, sort: i => n(i) + h[i], shield: "diamond", color: "#9370db"}
       ];
     }
 

@@ -452,10 +452,124 @@ window.Religions = (function () {
     Heresy: () => gauss(1, 0.5, 0, 5, 1)
   };
 
+  // Terun religions set - predefined religions for Terun cultures
+  const terunReligions = [
+    {name: "Sluneční zirkul", type: "Organized", form: "Pantheism", culture: "Populové", expansion: "global", expansionism: 5, deity: "Víra v Sénanty", color: "#ffbc6b"},
+    {name: "Měsíční zirkul", type: "Organized", form: "Pantheism", culture: "Populové", expansion: "global", expansionism: 7, deity: "Víra v Sénanty", color: "#80b1d3"},
+    {name: "Etfelovi následovníci", type: "Heresy", form: "Heresy", culture: "Populové", expansion: "global", expansionism: 1, deity: "Etfel pán tajemna", color: "#dababf"},
+    {name: "Krentosovi následovníci", type: "Heresy", form: "Heresy", culture: "Populové", expansion: "state", expansionism: 3, deity: "Krentos pán krutosti", color: "#fb8072"},
+    {name: "Orlaniny následovníci", type: "Heresy", form: "Heresy", culture: "Populové", expansion: "state", expansionism: 3, deity: "Orlana stvořitelka draků", color: "#ecd5ff"},
+    {name: "Talosovi následovníci", type: "Heresy", form: "Heresy", culture: "Populové", expansion: "state", expansionism: 3, deity: "Talos pán očistného ohně", color: "#e28971"},
+    {name: "Fenelininy následovníci", type: "Heresy", form: "Heresy", culture: "Populové", expansion: "state", expansionism: 2, deity: "Fenela paní dominance", color: "#b1e762"},
+    {name: "Druidismus", type: "Organized", form: "Nature Worship", culture: "Populové", expansion: "global", expansionism: 5, deity: null, color: "#86e693"},
+    {name: "Putující duše", type: "Folk", form: "Non-theism", culture: "Skřítci", expansion: "culture", expansionism: 0, deity: null, color: null},
+    {name: "Naslouchači Věčného vánku", type: "Folk", form: "Non-theism", culture: "Elfové", expansion: "culture", expansionism: 0, deity: null, color: null},
+    {name: "Melodisté Srdce hory", type: "Folk", form: "Non-theism", culture: "Permoníci", expansion: "culture", expansionism: 0, deity: null, color: null},
+    {name: "Uctívači Otců a Matek všeho lidu", type: "Folk", form: "Ancestor Worship", culture: "Skalové", expansion: "culture", expansionism: 0, deity: null, color: null},
+    {name: "Služebníci Krela Tamuze", type: "Organized", form: "Monotheism", culture: "Kremeni", expansion: "culture", expansionism: 10, deity: "Tamuz", color: "#ed66d5"},
+    {name: "Služebníci Krela Balkorata", type: "Organized", form: "Monotheism", culture: "Kremeni", expansion: "culture", expansionism: 10, deity: "Balkorat", color: "#cb66ed"},
+    {name: "Služebníci Krela Iskara", type: "Organized", form: "Monotheism", culture: "Kremeni", expansion: "culture", expansionism: 10, deity: "Iskar", color: "#ae66ed"}
+  ];
+
   function generate() {
     TIME && console.time("generateReligions");
     const lockedReligions = pack.religions?.filter(r => r.i && r.lock && !r.removed) || [];
 
+    // Check if Terun cultures set is selected
+    const isTerun = document.getElementById("culturesSet")?.value === "terun";
+
+    if (isTerun && lockedReligions.length === 0) {
+      generateTerunReligions();
+    } else {
+      generateDefaultReligions(lockedReligions);
+    }
+
+    TIME && console.timeEnd("generateReligions");
+  }
+
+  function generateTerunReligions() {
+    const {cells, cultures} = pack;
+
+    // Create culture name to ID mapping
+    const cultureNameToId = new Map(cultures.filter(c => c.i && !c.removed).map(c => [c.name, c.i]));
+
+    // Find suitable centers for religions
+    const getCenterForCulture = (cultureId, usedCenters) => {
+      // First try to find a burg in this culture
+      const validBurgs = pack.burgs.filter(b => b.i && !b.removed && cells.culture[b.cell] === cultureId);
+      if (validBurgs.length > 0) {
+        const availableBurgs = validBurgs.filter(b => !usedCenters.has(b.cell));
+        if (availableBurgs.length > 0) {
+          const burg = availableBurgs.sort((a, b) => b.population - a.population)[0];
+          return burg.cell;
+        }
+        // If all burgs used, return the largest one anyway
+        return validBurgs.sort((a, b) => b.population - a.population)[0].cell;
+      }
+      // Fallback to culture center
+      const culture = cultures.find(c => c.i === cultureId);
+      return culture ? culture.center : cells.i.find(i => cells.culture[i] === cultureId) || 0;
+    };
+
+    const usedCenters = new Set();
+    const indexedReligions = [{name: "No religion", i: 0}];
+    const codes = [];
+    let religionIndex = 1;
+
+    // Process each Terun religion
+    terunReligions.forEach(religionDef => {
+      const cultureId = cultureNameToId.get(religionDef.culture);
+
+      // Skip religion if its culture doesn't exist
+      if (cultureId === undefined) {
+        WARN && console.warn(`Skipping religion "${religionDef.name}" - culture "${religionDef.culture}" not found`);
+        return;
+      }
+
+      const center = getCenterForCulture(cultureId, usedCenters);
+      usedCenters.add(center);
+
+      // Determine color
+      let color = religionDef.color;
+      if (!color && cultureId) {
+        const culture = cultures[cultureId];
+        if (religionDef.type === "Folk") {
+          color = culture.color;
+        } else {
+          color = getMixedColor(culture.color, 0.3, 0.2);
+        }
+      }
+      if (!color) color = getRandomColor();
+
+      const code = abbreviate(religionDef.name, codes);
+      codes.push(code);
+
+      indexedReligions.push({
+        i: religionIndex++,
+        name: religionDef.name,
+        type: religionDef.type,
+        form: religionDef.form,
+        culture: cultureId,
+        center,
+        deity: religionDef.deity,
+        expansion: religionDef.expansion,
+        expansionism: religionDef.expansionism,
+        color,
+        code,
+        origins: religionDef.type === "Folk" ? [0] : [1] // Folk from nothing, others from first religion
+      });
+    });
+
+    const religionIds = expandReligions(indexedReligions);
+    const religions = defineOrigins(religionIds, indexedReligions);
+
+    pack.religions = religions;
+    pack.cells.religion = religionIds;
+
+    checkCenters();
+  }
+
+  function generateDefaultReligions(lockedReligions) {
     const folkReligions = generateFolkReligions();
     const organizedReligions = generateOrganizedReligions(+religionsNumber.value, lockedReligions);
 
@@ -468,8 +582,6 @@ window.Religions = (function () {
     pack.cells.religion = religionIds;
 
     checkCenters();
-
-    TIME && console.timeEnd("generateReligions");
   }
 
   function generateFolkReligions() {
